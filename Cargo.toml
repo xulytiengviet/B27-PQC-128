@@ -1,9 +1,13 @@
 [package]
 name = "b27-pqc-128"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 publish = false
 description = "Experimental B27 authenticated post-quantum envelope"
+
+[features]
+default = ["sdk"]
+sdk = ["dep:serde", "dep:serde_json", "dep:hex", "dep:rusqlite"]
 
 [dependencies]
 b27-primitives = { git = "https://github.com/xulytiengviet/B27", rev = "f2aa2474dfdd962ccc8841c488ec2a643bc20398" }
@@ -13,6 +17,15 @@ slh-dsa = "=0.1.0"
 signature = { version = "=2.3.0-pre.4", features = ["rand_core"] }
 rand_core = { version = "0.6.4", features = ["getrandom"] }
 sha2 = "0.10"
+
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+hex = { version = "0.4", optional = true }
+rusqlite = { version = "=0.32.1", features = ["bundled"], optional = true }
+
+[[example]]
+name = "sdk_demo"
+required-features = ["sdk"]
 
 [dev-dependencies]
 serde_json = "1"

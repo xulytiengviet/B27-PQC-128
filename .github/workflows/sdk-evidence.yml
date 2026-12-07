@@ -1,0 +1,30 @@
+name: SDK evidence
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - run: cargo +1.100.1 generate-lockfile
+      - run: cargo +1.100.1 metadata --locked --format-version 1 > metadata.json
+      - run: python3 tools/inventory.py metadata.json evidence
+      - name: Source and integrity evidence (unsigned)
+        run: |
+          git rev-parse HEAD > evidence/commit.txt
+          cp Cargo.lock evidence/
+          git archive --format=tar.gz --prefix=b27-pqc-128/ HEAD > evidence/sdk-source.tar.gz
+          cd evidence
+          sha256sum * > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-evidence
+          path: evidence/
+          if-no-files-found: error

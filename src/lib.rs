@@ -1,5 +1,8 @@
 #![forbid(unsafe_code)]
 //! Research protocol, not a validated cryptographic module or Bitcoin wallet.
+#[cfg(feature = "sdk")]
+pub mod sdk;
+
 use ml_dsa::{MlDsa65, SigningKey as MlSecret, VerifyingKey as MlPublic};
 use slh_dsa::{Sha2_128s, SigningKey as SlhSecret, VerifyingKey as SlhPublic};
 use sha2::{Digest, Sha256};

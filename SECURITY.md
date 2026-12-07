@@ -15,3 +15,6 @@ Before production: independent protocol proof, ACVP/KAT interoperability,
 fuzzing, dependency lock and provenance, security audit, resource/side-channel
 measurements, operational key lifecycle and migration design.
 Report vulnerabilities privately to the repository owner.
+
+## SDK v0.3
+See docs/SDK.md and docs/SDK-THREAT-MODEL.md. The SDK adds signed policy, trusted identity binding and local transactional replay admission. The raw API retains its stateless behavior. Local DB anti-rollback, production key storage, zeroization and side-channel assurances remain open. No FIPS 140 validation.

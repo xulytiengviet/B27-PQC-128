@@ -49,7 +49,9 @@ jobs:
       - name: PQSwitch local source inventory (no ML or remote endpoints)
         if: matrix.scanner == 'pqswitch'
         run: |
-          "${RUNNER_TEMP}/pqswitch-cli" scan "${RUNNER_TEMP}/audit-target" --output json --output-file reports/pqswitch.json
+          cd "${RUNNER_TEMP}/pqswitch"
+          "${RUNNER_TEMP}/pqswitch-cli" scan "${RUNNER_TEMP}/audit-target" --output json --output-file "${GITHUB_WORKSPACE}/reports/pqswitch.json"
+          cd "${GITHUB_WORKSPACE}"
           test -s reports/pqswitch.json
       - uses: actions/upload-artifact@v4
         if: always()

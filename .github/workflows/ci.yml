@@ -20,7 +20,9 @@ jobs:
       - run: rustup toolchain install 1.100.1 --profile minimal --component clippy
       - run: cargo +1.100.1 generate-lockfile
       - run: cargo +1.100.1 test --locked --release --all-targets
+      - run: cargo +1.100.1 test --locked --release --no-default-features --lib
       - run: cargo +1.100.1 run --locked --release --example demo
+      - run: cargo +1.100.1 run --locked --release --example sdk_demo
       - run: cargo +1.100.1 clippy --locked --all-targets
       - uses: actions/upload-artifact@v4
         if: always()
