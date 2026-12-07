@@ -1,0 +1,59 @@
+name: External PQC inventory
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        scanner: [quantumsafe, pqswitch]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prepare source-only scope
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p "${RUNNER_TEMP}/audit-target" reports
+          cp -r src tests examples "${RUNNER_TEMP}/audit-target/"
+          cp Cargo.toml "${RUNNER_TEMP}/audit-target/"
+          if [ -f Cargo.lock ]; then cp Cargo.lock "${RUNNER_TEMP}/audit-target/"; fi
+          git rev-parse HEAD > reports/target-commit.txt
+      - name: Install pinned QuantumSafe source
+        if: matrix.scanner == 'quantumsafe'
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/qs-env"
+          "${RUNNER_TEMP}/qs-env/bin/pip" install "git+https://github.com/Danny-397/Quantum-Safe-Scan.git@7724eb66c8d600756c1838ee44472c2a30d2c981"
+      - name: QuantumSafe offline-scope inventory
+        if: matrix.scanner == 'quantumsafe'
+        run: |
+          set -eu
+          Q="${RUNNER_TEMP}/qs-env/bin/quantumsafe"
+          "$Q" scan --path "${RUNNER_TEMP}/audit-target" --no-sync --output reports/quantumsafe.json
+          "$Q" scan --path "${RUNNER_TEMP}/audit-target" --no-sync --output reports/quantumsafe.cbom.json
+          test -s reports/quantumsafe.json
+          test -s reports/quantumsafe.cbom.json
+      - name: Install pinned PQSwitch source
+        if: matrix.scanner == 'pqswitch'
+        run: |
+          git clone https://github.com/pqswitch/scanner.git "${RUNNER_TEMP}/pqswitch"
+          git -C "${RUNNER_TEMP}/pqswitch" checkout --detach db87e556fcb4cba192043a96d9f51aaebc90c55b
+          cd "${RUNNER_TEMP}/pqswitch"
+          go build -o "${RUNNER_TEMP}/pqswitch-cli" ./cmd/pqswitch
+      - name: PQSwitch local source inventory (no ML or remote endpoints)
+        if: matrix.scanner == 'pqswitch'
+        run: |
+          "${RUNNER_TEMP}/pqswitch-cli" scan "${RUNNER_TEMP}/audit-target" --output json --output-file reports/pqswitch.json
+          test -s reports/pqswitch.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pqc-inventory-${{ matrix.scanner }}
+          path: reports/
+          if-no-files-found: error
