@@ -1,6 +1,6 @@
 [package]
 name = "b27-pqc-128"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 publish = false
 description = "Experimental B27 authenticated post-quantum envelope"
@@ -9,8 +9,14 @@ description = "Experimental B27 authenticated post-quantum envelope"
 b27-primitives = { git = "https://github.com/xulytiengviet/B27", rev = "f2aa2474dfdd962ccc8841c488ec2a643bc20398" }
 ml-dsa = { version = "=0.1.2", features = ["getrandom"] }
 slh-dsa = "=0.1.0"
+# SLH-DSA 0.1.0 was built against this pre-release API, not pre.7.
+signature = { version = "=2.3.0-pre.4", features = ["rand_core"] }
 rand_core = { version = "0.6.4", features = ["getrandom"] }
 sha2 = "0.10"
+
+[dev-dependencies]
+serde_json = "1"
+hex = "0.4"
 
 [profile.release]
 overflow-checks = true

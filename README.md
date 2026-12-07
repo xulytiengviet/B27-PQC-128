@@ -1,5 +1,5 @@
 # B27-PQC-128
-**v0.1.0 — Research preview | Pure Rust application core**
+**v0.2.0 — Security assurance preview | Pure Rust application core**
 Giao thức xác thực hậu lượng tử kết hợp B27, Base27/Trit và chữ ký kép.
 Không phải ví Bitcoin, không phải thuật toán NIST mới, chưa kiểm toán.
 ## Core
@@ -33,3 +33,6 @@ The 128 suffix is a target label, not a proof or certification.
 v0.2: reproducible lockfile, ACVP/KAT vectors, fuzzing, key lifecycle.
 v0.3: optional ML-KEM + AEAD envelope under separate protocol.
 v0.4: Bitcoin regtest-only integration study with independent review.
+
+## Assurance
+[Traceability and release gates](docs/ASSURANCE.md) · [Independent assessment plan](docs/PENTEST.md) · [Lean policy model](formal/Policy.lean). CI includes three OS builds, adversarial regressions, pinned public ACVP sigVer samples, abstract Lean policy check and dependency audit. No green status or certification is implied until evidence exists.

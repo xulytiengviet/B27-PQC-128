@@ -35,11 +35,9 @@ impl SigningKeys {
         }
     }
     pub fn public_keys(&self) -> PublicKeys {
-        use ml_dsa::Keypair as _;
-        use slh_dsa::signature::Keypair as _;
         PublicKeys {
-            ml: self.ml.verifying_key().to_owned(),
-            slh: self.slh.verifying_key().to_owned(),
+            ml: self.ml.as_ref().clone(),
+            slh: self.slh.as_ref().clone(),
         }
     }
     /// Sign an exact byte sequence; context is application/network/purpose.
