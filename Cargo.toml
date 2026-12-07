@@ -1,0 +1,16 @@
+[package]
+name = "b27-pqc-128"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Experimental B27 authenticated post-quantum envelope"
+
+[dependencies]
+b27-primitives = { git = "https://github.com/xulytiengviet/B27", rev = "f2aa2474dfdd962ccc8841c488ec2a643bc20398" }
+ml-dsa = { version = "=0.1.2", features = ["getrandom"] }
+slh-dsa = "=0.1.0"
+rand_core = { version = "0.6.4", features = ["getrandom"] }
+sha2 = "0.10"
+
+[profile.release]
+overflow-checks = true
