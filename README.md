@@ -43,3 +43,6 @@ cargo run --release --example sdk_demo
 cargo test --release --all-targets
 ```
 [SDK contract](docs/SDK.md) · [SDK threat model](docs/SDK-THREAT-MODEL.md). Default SDK includes SQLite for public replay/policy state; raw Rust crypto core is unchanged and available with --no-default-features. The facade is the recommended trial entry point; raw API bypasses SDK controls. Source-only Git dependency (not published to crates.io). No FIPS certification, release signature, HSM, encrypted file backend or confidentiality.
+
+## Quantum Defense Lab
+[Website](https://xulytiengviet.github.io/B27-PQC-128/) · [Lab documentation](docs/LAB.md). Interactive theoretical RSA/Shor and SHA/Grover models, browser WebCrypto and optional Noble PQC batch tests, Rust native report import, local source inventory and external TLS testing links. Research only. Known v0.3 dependency audit blocker remains open.

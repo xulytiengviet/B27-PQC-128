@@ -1,0 +1,31 @@
+name: Quantum Defense Lab
+on:
+  push:
+    paths: ['index.html','lab/**','examples/lab_bench.rs','Cargo.toml','.github/workflows/lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: node --check lab/app.js && node --check lab/bench-worker.js && node --test lab/model.test.js
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - run: cargo +1.100.1 generate-lockfile
+      - run: cargo +1.100.1 run --locked --release --no-default-features --example lab_bench -- 3 1024 > b27-bench.json
+      - run: node --input-type=module -e 'import fs from "node:fs";import {validateReport} from "./lab/model.js";const r=validateReport(JSON.parse(fs.readFileSync("b27-bench.json")));if(r.length!==3||r.some(x=>!x.ok))process.exit(1);console.log(r)'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-benchmark
+          path: b27-bench.json
+          if-no-files-found: error

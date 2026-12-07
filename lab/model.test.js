@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";import {hashRows,scanText,validHost,stats,validateReport} from "./model.js";
+test("hash query exponents",()=>{assert.deepEqual(hashRows("preimage").map(x=>x.quantum),[128,192,256]);assert.equal(hashRows("collision")[0].quantum,256/3);});
+test("source inventory and bounds",()=>{const s=scanText("RSA-2048\nSHA-256\nML-KEM-768");assert.equal(s.findings.length,3);assert.throws(()=>scanText("x".repeat(1048577)));assert.equal(scanText("RSA\n".repeat(600)).truncated,true);});
+test("hostname shell guard",()=>{assert.ok(validHost("example.com"));for(const h of ["a;id.com","https://example.com","example.com:443","a..com","a.com\n"])assert.equal(validHost(h),false);});
+test("report validation",()=>{assert.equal(stats([1,5,2,4]).median,3);assert.throws(()=>validateReport({schema:"b27-lab-bench/v1",results:[{provider:"x",algorithm:"a",operation:"x",samples_ms:[-1],ok:true}]}));assert.equal(validateReport({schema:"b27-lab-bench/v1",results:[{provider:"x",algorithm:"a",operation:"x",samples_ms:[1,2],ok:true}]}).length,1);});
